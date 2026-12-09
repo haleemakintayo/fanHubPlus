@@ -8,6 +8,8 @@ from .services import ScoreSignalHandler
 
 @receiver(post_save, sender=ContentRating)
 def rating_saved_handler(sender, instance, created, **kwargs):
+    if kwargs.get('raw'):
+        return
     ScoreSignalHandler.on_interaction_changed(instance.content)
 
 
@@ -18,6 +20,8 @@ def rating_deleted_handler(sender, instance, **kwargs):
 
 @receiver(post_save, sender=Bookmark)
 def bookmark_saved_handler(sender, instance, created, **kwargs):
+    if kwargs.get('raw'):
+        return
     ScoreSignalHandler.on_interaction_changed(instance.content)
 
 

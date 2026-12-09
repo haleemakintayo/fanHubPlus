@@ -154,5 +154,7 @@ class Profile(models.Model):
 # Signal to instantiate Profile automatically upon User creation
 @receiver(post_save, sender=User)
 def create_user_profile(sender, instance, created, **kwargs):
+    if kwargs.get('raw'):
+        return
     if created:
-        Profile.objects.create(user=instance)
+        Profile.objects.get_or_create(user=instance)
