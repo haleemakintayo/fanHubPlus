@@ -14,6 +14,7 @@ from pathlib import Path
 import os
 import sys
 
+import dj_database_url
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -109,8 +110,20 @@ WSGI_APPLICATION = 'fanhub.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-# Database: uses MySQL when MYSQL_NAME is configured, otherwise falls back to SQLite
-if os.getenv('MYSQL_NAME'):
+# Database priority:
+# 1. DATABASE_URL (e.g. Aiven PostgreSQL Service URI on Vercel)
+# 2. MYSQL_NAME (local/external MySQL)
+# 3. SQLite fallback (local dev / build time)
+if os.getenv('DATABASE_URL'):
+    DATABASES = {
+        'default': dj_database_url.parse(
+            os.getenv('DATABASE_URL'),
+            conn_max_age=0 if os.getenv('VERCEL') else 600,
+            conn_health_checks=True,
+            ssl_require=True,
+        )
+    }
+elif os.getenv('MYSQL_NAME'):
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.mysql',
